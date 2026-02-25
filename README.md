@@ -20,6 +20,7 @@ cp .env.example .env
 - `BOT_USERNAME` — username бота без `@`
 - `PREPARED_MESSAGE` — текст, который бот должен отправлять
 - `START_PAYLOAD` — payload для deep link (например `invite`)
+- `START_STICKER_FILE_ID` — `file_id` анимированного стикера (опционально)
 
 ## 2) Запуск
 
@@ -63,6 +64,13 @@ docker run --rm --name tpdr-bot \
 ## Как это работает
 
 - При `/start` бот отправляет `PREPARED_MESSAGE` и инлайн-кнопку **Поделиться**.
+- Если указан `START_STICKER_FILE_ID`, бот сначала отправляет анимированный стикер.
 - Кнопка открывает Telegram share URL:
   - `https://t.me/share/url?url=https://t.me/<bot>?start=<payload>&text=...`
 - Если новый пользователь переходит по ссылке и запускает бота, приходит `/start <payload>`, и бот снова отправляет `PREPARED_MESSAGE`.
+
+## Как получить `file_id` анимированного стикера
+
+1. Отправьте нужный стикер своему боту в личный чат.
+2. Временно добавьте хендлер, который печатает `message.sticker.file_id`, либо посмотрите входящий `update` через логирование.
+3. Скопируйте `file_id` в `.env` как `START_STICKER_FILE_ID`.

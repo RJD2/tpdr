@@ -2,7 +2,7 @@ import asyncio
 import os
 from urllib.parse import urlencode
 
-from aiogram import Bot, Dispatcher, F
+from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -30,6 +30,7 @@ PREPARED_MESSAGE = get_env(
     "Привет! Это заранее подготовленное сообщение от бота.",
 )
 START_PAYLOAD = get_env("START_PAYLOAD", "invite")
+START_STICKER_FILE_ID = os.getenv("START_STICKER_FILE_ID")
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -42,17 +43,16 @@ async def start_handler(message: Message) -> None:
 
     keyboard = InlineKeyboardBuilder()
     keyboard.button(
-        text="Поделиться",
+        text="Отправь другу, чтобы он узнал кто он",
         url=build_share_url(
             bot_username=BOT_USERNAME,
             payload=START_PAYLOAD,
-            share_text="Нажми, чтобы открыть бота",
+            share_text="Нажми, чтобы узнать кто ты",
         ),
     )
 
-    if payload:
-        await message.answer(PREPARED_MESSAGE, reply_markup=keyboard.as_markup())
-        return
+    if START_STICKER_FILE_ID:
+        await message.answer_sticker(sticker=START_STICKER_FILE_ID)
 
     await message.answer(PREPARED_MESSAGE, reply_markup=keyboard.as_markup())
 
